@@ -11,6 +11,16 @@
 
 function renderPasswordScreen() {
 
+    // A copy with no codes yet (the public sample's first launch) must not
+    // present a gate nothing can pass — see js/codes.js.
+    if (!codesAreSet()) {
+
+        renderCodesNotSetUp();
+
+        return;
+
+    }
+
     appState.currentView = "password";
 
     renderPage(`
@@ -65,7 +75,7 @@ function renderPasswordScreen() {
 
     function attemptAccess() {
 
-        if (input.value === APP_CONFIG.ACCESS_CODE) {
+        if (input.value === getAccessCode()) {
 
             const saved = loadResumeState();
 
@@ -113,10 +123,19 @@ function renderPasswordScreen() {
 
 
 // ------------------------------------------------------------
-// Admin Login (question bank — separate code from ACCESS_CODE)
+// Admin Login (question bank — separate code from the access code)
 // ------------------------------------------------------------
 
 function renderAdminLogin() {
+
+    // First run of a copy with no codes: Admin mode is where they get set.
+    if (!codesAreSet()) {
+
+        renderFirstRunSetup();
+
+        return;
+
+    }
 
     appState.currentView = "adminLogin";
 
@@ -182,7 +201,7 @@ function renderAdminLogin() {
 
     function attemptAdmin() {
 
-        if (input.value === APP_CONFIG.ADMIN_CODE) {
+        if (input.value === getAdminCode()) {
 
             renderAdminScreen();
 
