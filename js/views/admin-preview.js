@@ -224,14 +224,14 @@ function showAdminPreviewItem() {
                 ${renderNavigationButtons(false, false)}
 
                 <div class="home-actions" style="margin-top:16px;">
-                    <button id="adminPreviewBack" class="start-button print-button">BACK TO ADMIN</button>
+                    <button id="adminPreviewBack" class="start-button print-button">BACK TO QUESTION BANK</button>
                 </div>
 
             </section>
 
         `);
 
-        document.getElementById("adminPreviewBack").onclick = renderAdminScreen;
+        document.getElementById("adminPreviewBack").onclick = renderAdminQuestionBank;
 
         return;
 
@@ -264,7 +264,7 @@ function showAdminPreviewItem() {
                     ${adminPreviewLevel !== "all" ? " — " + adminPreviewLevel.toUpperCase() + " only" : ""}
                 </div>
 
-                <button id="adminPreviewBack" class="start-button print-button">BACK TO ADMIN</button>
+                <button id="adminPreviewBack" class="start-button print-button">BACK TO QUESTION BANK</button>
 
             </div>
 
@@ -282,7 +282,7 @@ function showAdminPreviewItem() {
 
     `);
 
-    document.getElementById("adminPreviewBack").onclick = renderAdminScreen;
+    document.getElementById("adminPreviewBack").onclick = renderAdminQuestionBank;
 
     document.getElementById("previousButton").onclick = function(){
 

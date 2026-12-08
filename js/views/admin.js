@@ -1,6 +1,6 @@
 // ============================================================
 // Community Medicine Examination System
-// Admin — Question Bank
+// Admin — Hub and Question Bank
 //
 // Prints every question in one section at the chosen level, either as
 // a candidate-safe question bank (no answers) or, on request, with the
@@ -28,7 +28,102 @@ const ADMIN_SECTIONS = [
 ];
 
 
+// ------------------------------------------------------------
+// Admin Hub
+//
+// One screen of tiles, sized to fit without scrolling (the previous
+// single long page put Rebuild Data / UI Settings below the fold at
+// 1366x768, where they were easy to miss). Each tile opens its own
+// screen; those screens' "BACK TO ADMIN" buttons return here.
+// ------------------------------------------------------------
+
+const ADMIN_HUB_TILES = [
+
+    {
+        id: "adminTileBank",
+        title: "Question Bank",
+        text: "Print a section's questions (with or without answers) or walk through them on screen for display testing.",
+        open: function(){ renderAdminQuestionBank(); }
+    },
+
+    {
+        id: "adminTileBuilder",
+        title: "Data Builder",
+        text: "Rebuild questions, settings and images from QuestionBank.xlsx, with an editor and live preview.",
+        open: function(){ renderAdminRebuild(); }
+    },
+
+    {
+        id: "adminTileUI",
+        title: "UI Settings",
+        text: "Adjust how large exam text may grow, for this machine or projector only.",
+        open: function(){ renderAdminUISettings(); }
+    }
+
+];
+
 function renderAdminScreen() {
+
+    appState.currentView = "admin-hub";
+
+    renderPage(`
+
+        <section class="home-screen">
+
+            <div class="home-card admin-card">
+
+                <h2>Admin</h2>
+
+                <div class="admin-tile-grid">
+
+                    ${ADMIN_HUB_TILES.map(function(tile){
+
+                        return `
+
+                            <button
+                                id="${tile.id}"
+                                class="admin-tile">
+
+                                <span class="admin-tile-title">${tile.title}</span>
+
+                                <span class="admin-tile-text">${tile.text}</span>
+
+                            </button>
+
+                        `;
+
+                    }).join("")}
+
+                </div>
+
+                <button
+                    id="adminBackToAccess"
+                    class="start-button print-button admin-back-button">
+
+                    BACK
+
+                </button>
+
+            </div>
+
+        </section>
+
+    `);
+
+    ADMIN_HUB_TILES.forEach(function(tile){
+
+        document.getElementById(tile.id).onclick = tile.open;
+
+    });
+
+    document
+        .getElementById("adminBackToAccess")
+        .onclick = renderPasswordScreen;
+
+}
+
+
+function renderAdminQuestionBank() {
 
     appState.currentView = "admin";
 
@@ -172,43 +267,11 @@ function renderAdminScreen() {
 
                 </div>
 
-                <div class="admin-group">
-
-                    <h3 class="admin-group-title">Data Maintenance</h3>
-
-                    <p>Regenerate questions.json / settings.json / data-embedded.js from an updated QuestionBank.xlsx.</p>
-
-                    <button
-                        id="adminRebuildData"
-                        class="start-button print-button">
-
-                        REBUILD DATA
-
-                    </button>
-
-                </div>
-
-                <div class="admin-group">
-
-                    <h3 class="admin-group-title">UI Settings</h3>
-
-                    <p>Adjust how large exam text is allowed to grow, for this machine/projector only.</p>
-
-                    <button
-                        id="adminUISettings"
-                        class="start-button print-button">
-
-                        UI SETTINGS
-
-                    </button>
-
-                </div>
-
                 <button
-                    id="adminBackToAccess"
+                    id="adminBackToHub"
                     class="start-button print-button admin-back-button">
 
-                    BACK
+                    BACK TO ADMIN
 
                 </button>
 
@@ -343,16 +406,8 @@ function renderAdminScreen() {
         };
 
     document
-        .getElementById("adminRebuildData")
-        .onclick = renderAdminRebuild;
-
-    document
-        .getElementById("adminUISettings")
-        .onclick = renderAdminUISettings;
-
-    document
-        .getElementById("adminBackToAccess")
-        .onclick = renderPasswordScreen;
+        .getElementById("adminBackToHub")
+        .onclick = renderAdminScreen;
 
     refreshCount();
 
