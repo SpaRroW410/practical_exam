@@ -49,7 +49,7 @@ const ADMIN_HUB_TILES = [
     {
         id: "adminTileBuilder",
         title: "Data Builder",
-        text: "Rebuild questions, settings and images from QuestionBank.xlsx, with an editor and live preview.",
+        text: "Build or edit the question bank, settings and images — from QuestionBank.xlsx or a blank start — with live preview.",
         open: function(){ renderAdminRebuild(); }
     },
 
