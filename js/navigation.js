@@ -135,7 +135,10 @@ document.addEventListener("keydown", function (event) {
     // whether the exam is already paused.
     if (
         (event.key === "b" || event.key === "B") &&
-        EXAM_SECTION_VIEWS.indexOf(appState.currentView) !== -1
+        (
+            EXAM_SECTION_VIEWS.indexOf(appState.currentView) !== -1 ||
+            appState.currentView === "teaching"
+        )
     ) {
 
         event.preventDefault();

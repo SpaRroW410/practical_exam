@@ -58,6 +58,13 @@ const ADMIN_HUB_TILES = [
         title: "UI Settings",
         text: "Adjust how large exam text may grow, for this machine or projector only.",
         open: function(){ renderAdminUISettings(); }
+    },
+
+    {
+        id: "adminTileTeaching",
+        title: "Teaching Mode",
+        text: "Walk through questions with their answers, revealed one sub-question at a time (works with a slide clicker).",
+        open: function(){ renderTeaching(); }
     }
 
 ];

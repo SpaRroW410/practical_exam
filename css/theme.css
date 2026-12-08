@@ -641,3 +641,22 @@ button:hover {
     }
 
 }
+
+
+/* Teaching Mode answers (js/views/teaching.js). Hidden until revealed;
+   each reveal re-fits the screen. Sized in em so it scales with whatever
+   font-size the fit pass gave the surrounding .question. */
+.teach-answer {
+    display: none;
+    margin-top: 0.35em;
+    padding: 0.3em 0.6em;
+    font-size: 0.8em;
+    line-height: 1.25;
+    border-left: 4px solid var(--success);
+    background: var(--pastel-2);
+    border-radius: 4px;
+}
+
+.teach-answer.revealed {
+    display: block;
+}
