@@ -64,7 +64,7 @@ function renderAdminRebuild() {
     const TEXTAREA_FIELDS = new Set([
         "Title", "Scenario_or_Stem", "Sub_Question_A", "Sub_Question_B",
         "Sub_Question_C", "Answer_Key_A", "Answer_Key_B", "Answer_Key_C",
-        "Plot_Instruction", "Image_Caption", "Remarks"
+        "Plot_Instruction", "Image_Caption", "Image_Credit", "Remarks"
     ]);
 
     const NUMBER_FIELDS = new Set(["Marks_A", "Marks_B", "Marks_C", "Marks_A_UG", "Marks_B_UG", "Marks_Plot", "Total_Marks"]);
@@ -90,13 +90,14 @@ function renderAdminRebuild() {
 
                 </button>
 
-                <h2>Rebuild Data</h2>
+                <h2>Data Builder</h2>
 
                 <p>
 
-                    Reads <strong>QuestionBank.xlsx</strong> directly in this
-                    browser — no server, no R, no internet connection — and
-                    regenerates the files the app uses.
+                    Build the question bank the app uses — either from an existing
+                    <strong>QuestionBank.xlsx</strong> (read directly in this browser,
+                    no server or internet needed) or from a blank bank with no Excel
+                    file at all — then edit it, preview it and generate the files.
 
                 </p>
 
@@ -108,8 +109,16 @@ function renderAdminRebuild() {
 
                 </div>
 
+                <div class="home-actions home-actions--print">
+
+                    <button type="button" id="startBlankBtn" class="start-button print-button">
+                        START A BLANK BANK INSTEAD
+                    </button>
+
+                </div>
+
                 <div id="rebuildStatus" class="rebuild-status rebuild-status--idle">
-                    Choose the workbook above to begin.
+                    Choose a workbook above, or start a blank bank.
                 </div>
 
                 <!-- Step 2: after a successful parse, choose auto vs interactive -->
@@ -182,6 +191,8 @@ function renderAdminRebuild() {
                         <span id="sectionRowCount"></span>
 
                         <button type="button" id="addRowBtn" class="editor-add-btn">+ Add New</button>
+
+                        <button type="button" id="addSetBtn" class="editor-add-btn" style="display:none;">+ Add Spotter Set</button>
 
                     </div>
 
@@ -436,6 +447,42 @@ function renderAdminRebuild() {
             }
 
         });
+
+
+    // ------------------------------------------------------------
+    // Step 1 (alternative): start from a blank bank, no Excel at all
+    // ------------------------------------------------------------
+
+    document.getElementById("startBlankBtn").addEventListener("click", function(){
+
+        if (parsedData && !confirm("Discard the bank you have loaded and start a blank one?")) return;
+
+        choiceEl.style.display = "none";
+
+        editorEl.style.display = "none";
+
+        outputsEl.style.display = "none";
+
+        diffEl.style.display = "none";
+
+        lastOutputs = null;
+
+        parsedData = buildBlankBank();
+
+        renderRebuildSummary(parsedData.counts);
+
+        choiceEl.style.display = "block";
+
+        setStatus(
+
+            "ok",
+
+            "Blank bank ready: one header per section, one empty Spotter set and default settings. " +
+            "Choose REVIEW & EDIT FIRST to add questions."
+
+        );
+
+    });
 
 
     // ------------------------------------------------------------
@@ -729,6 +776,11 @@ function renderAdminRebuild() {
 
         });
 
+        html +=
+            "<button type=\"button\" class=\"section-tab" +
+            (currentSectionKey === "settings" ? " active" : "") + "\" data-section=\"settings\">" +
+            "Settings (" + Object.keys(parsedData.settings).length + ")</button>";
+
         document.getElementById("sectionTabs").innerHTML = html;
 
     }
@@ -757,7 +809,44 @@ function renderAdminRebuild() {
 
     }
 
+    function renderSettingsEditor() {
+
+        let html = "<tr><th>Setting</th><th>Value</th></tr>";
+
+        Object.keys(parsedData.settings).forEach(function(key){
+
+            html +=
+
+                "<tr><td>" + escapeHtml(key) + "</td>" +
+                "<td><input type=\"text\" data-setting=\"" + escapeHtml(key) + "\" value=\"" +
+                escapeHtml(parsedData.settings[key]) + "\" style=\"width:100%; box-sizing:border-box;\"></td></tr>";
+
+        });
+
+        document.getElementById("editorTable").innerHTML = html;
+
+        document.getElementById("sectionRowCount").textContent =
+            "Timers, warnings, Spotter slide sequences, institution name and so on — saved with the generated files.";
+
+    }
+
     function renderEditorTable(sectionKey) {
+
+        // Toolbar buttons follow the tab: Settings has no rows to add, and
+        // only Spotter can add a whole set.
+        document.getElementById("addRowBtn").style.display =
+            sectionKey === "settings" ? "none" : "";
+
+        document.getElementById("addSetBtn").style.display =
+            sectionKey === "spotter" ? "" : "none";
+
+        if (sectionKey === "settings") {
+
+            renderSettingsEditor();
+
+            return;
+
+        }
 
         const rows = parsedData.questions[sectionKey];
 
@@ -828,9 +917,49 @@ function renderAdminRebuild() {
 
     });
 
+    document.getElementById("editorTable").addEventListener("input", function(event){
+
+        const input = event.target.closest("input[data-setting]");
+
+        if (!input) return;
+
+        // Empty stays null (e.g. Institution), matching how the workbook's
+        // Settings sheet is read back by parseWorkbook().
+        parsedData.settings[input.dataset.setting] = input.value === "" ? null : input.value;
+
+    });
+
     document.getElementById("addRowBtn").addEventListener("click", function(){
 
         openForm(currentSectionKey, null);
+
+    });
+
+    document.getElementById("addSetBtn").addEventListener("click", function(){
+
+        let highest = 0;
+
+        parsedData.questions.spotter.forEach(function(row){
+
+            const n = parseInt(String(row.Set_No).replace(/[^\d]/g, ""), 10);
+
+            if (!isNaN(n) && n > highest) highest = n;
+
+        });
+
+        const next = highest + 1;
+
+        if (!confirm("Add Spotter Set " + next + " — a header plus 11 empty slides to fill in?")) return;
+
+        makeSpotterSetRows(next).forEach(function(row){
+
+            parsedData.questions.spotter.push(row);
+
+        });
+
+        renderSectionTabs();
+
+        renderEditorTable("spotter");
 
     });
 
@@ -1382,7 +1511,7 @@ function renderAdminRebuild() {
 
         outputsEl.style.display = "block";
 
-        setStatus("ok", "Ready. Save the files below.");
+        setStatus("ok", "Ready. Save the files below, then reload the app to use the new data.");
 
     }
 

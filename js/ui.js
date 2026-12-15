@@ -739,6 +739,12 @@ function fitImageToRemainingSpace(container, imageWrap) {
 
 const MIN_TEXT_SIZE = 24;
 
+// Teaching Mode (js/views/teaching.js) shows a question AND its answers
+// on one screen, which cannot fit at the exam's 24px floor — it sets
+// this to a lower floor just around its own fit calls, then clears it.
+// null (the normal case) means the real exam's MIN_TEXT_SIZE applies.
+let fitMinTextSize = null;
+
 function fitQuestionLayout(imageWrap, measureContainer, maxOverride) {
 
     const examScreen =
@@ -796,11 +802,13 @@ function fitQuestionLayout(imageWrap, measureContainer, maxOverride) {
 
     }
 
-    let best = MIN_TEXT_SIZE;
+    const minSize = fitMinTextSize || MIN_TEXT_SIZE;
 
-    if (fits(MIN_TEXT_SIZE)) {
+    let best = minSize;
 
-        let lo = MIN_TEXT_SIZE;
+    if (fits(minSize)) {
+
+        let lo = minSize;
 
         let hi = maxSize;
 

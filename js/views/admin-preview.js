@@ -224,14 +224,14 @@ function showAdminPreviewItem() {
                 ${renderNavigationButtons(false, false)}
 
                 <div class="home-actions" style="margin-top:16px;">
-                    <button id="adminPreviewBack" class="start-button print-button">BACK TO ADMIN</button>
+                    <button id="adminPreviewBack" class="start-button print-button">BACK TO QUESTION BANK</button>
                 </div>
 
             </section>
 
         `);
 
-        document.getElementById("adminPreviewBack").onclick = renderAdminScreen;
+        document.getElementById("adminPreviewBack").onclick = renderAdminQuestionBank;
 
         return;
 
@@ -264,7 +264,7 @@ function showAdminPreviewItem() {
                     ${adminPreviewLevel !== "all" ? " — " + adminPreviewLevel.toUpperCase() + " only" : ""}
                 </div>
 
-                <button id="adminPreviewBack" class="start-button print-button">BACK TO ADMIN</button>
+                <button id="adminPreviewBack" class="start-button print-button">BACK TO QUESTION BANK</button>
 
             </div>
 
@@ -282,7 +282,7 @@ function showAdminPreviewItem() {
 
     `);
 
-    document.getElementById("adminPreviewBack").onclick = renderAdminScreen;
+    document.getElementById("adminPreviewBack").onclick = renderAdminQuestionBank;
 
     document.getElementById("previousButton").onclick = function(){
 
@@ -359,7 +359,24 @@ function escapeAdminPreviewHtml(value) {
 // level too: UG's real Marks_A/B differ from PG's curated columns.
 // ------------------------------------------------------------
 
-function buildWrittenPreviewHTML(question, sectionKey, level) {
+// Teaching Mode (js/views/teaching.js) passes { answers: true } so each
+// sub-question gets its Answer_Key_* beneath it, hidden (display:none)
+// until revealed. Display Testing and Rebuild Data's preview pass no
+// options, so they never show answers (matching their non-disclosure
+// stance).
+function buildTeachAnswerHTML(row, letter, options) {
+
+    if (!options || !options.answers) return "";
+
+    const key = row["Answer_Key_" + letter];
+
+    if (!key) return "";
+
+    return `<div class="teach-answer" data-letter="${letter}"><strong>Answer:</strong> ${nl2br(key)}</div>`;
+
+}
+
+function buildWrittenPreviewHTML(question, sectionKey, level, options) {
 
     const hasImage = !!(question.Image_File && question.Image_File !== "");
 
@@ -434,6 +451,7 @@ function buildWrittenPreviewHTML(question, sectionKey, level) {
                 <strong>${letter}.</strong>
                 ${nl2br(sub)}
                 <span class="marks">(${marks[letter] ?? ""})</span>
+                ${buildTeachAnswerHTML(question, letter, options)}
             </div>
         `;
 
@@ -454,7 +472,7 @@ function buildWrittenPreviewHTML(question, sectionKey, level) {
 // unaffected by Part 1's curated-UG-marks change.
 // ------------------------------------------------------------
 
-function buildSpotterPreviewHTML(slide, level) {
+function buildSpotterPreviewHTML(slide, level, options) {
 
     let subHtml = "";
 
@@ -473,6 +491,7 @@ function buildSpotterPreviewHTML(slide, level) {
                 <strong>${letter}.</strong>
                 ${nl2br(sub)}
                 <span class="marks">(${marks ?? ""})</span>
+                ${buildTeachAnswerHTML(slide, letter, options)}
             </div>
         `;
 

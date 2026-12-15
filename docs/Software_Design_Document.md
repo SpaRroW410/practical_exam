@@ -415,6 +415,8 @@ Plot_Instruction       string   Biostatistics-specific graphing instruction;
 Image_File             string   filename only — resolved against the section's
                                images/ subfolder (see Chapter 11)
 Image_Caption          string   caption shown under the image
+Image_Credit           string   optional source/licence of the image (used to build the
+                               sample edition's credits; not shown on screen)
 Total_Marks            number   sum shown in the section header
 Status                string   not read by the app today
 Last_Updated          string   not read by the app today

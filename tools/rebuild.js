@@ -61,7 +61,7 @@ const WRITTEN_SECTION_FIELDS = [
     "Marks_A", "Sub_Question_B", "Answer_Key_B", "Marks_B",
     "Sub_Question_C", "Answer_Key_C", "Marks_C", "Marks_A_UG", "Marks_B_UG",
     "Plot_Instruction", "Marks_Plot", "Image_File", "Image_Caption",
-    "Total_Marks", "Status", "Last_Updated", "Remarks"
+    "Image_Credit", "Total_Marks", "Status", "Last_Updated", "Remarks"
 
 ];
 
@@ -71,7 +71,7 @@ const SPOTTER_FIELDS = [
     "Topic", "Difficulty", "Title", "Sub_Question_A", "Answer_Key_A",
     "Marks_A", "Sub_Question_B", "Answer_Key_B", "Marks_B",
     "Sub_Question_C", "Answer_Key_C", "Marks_C", "Image_File", "Remarks",
-    "Image_Caption", "Total_Marks", "Status"
+    "Image_Caption", "Image_Credit", "Total_Marks", "Status"
 
 ];
 
@@ -104,6 +104,185 @@ function itemTypeForSection(sectionKey) {
 function idFieldForSection(sectionKey) {
 
     return sectionKey === "spotter" ? "Spotter_ID" : "Question_ID";
+
+}
+
+
+// ------------------------------------------------------------
+// Blank Bank
+//
+// A starting point with no Excel file at all: an empty bank (one
+// Section_Header per written section, one Spotter set) plus default
+// settings, in the exact shape parseWorkbook() returns — so the editor,
+// preview, diff and file generation in js/views/admin-rebuild.js work
+// on it unchanged. The workbook is a fresh one with the seven sheets
+// buildUpdatedWorkbook() overwrites, so "Download QuestionBank.xlsx"
+// still works.
+// ------------------------------------------------------------
+
+const BLANK_BANK_SETTINGS = {
+
+    App_Name: "Community Medicine Examination System",
+    Version: "1",
+    Institution: null,
+    Theme: "Light",
+    Default_Exam_Level: "UG",
+    Clinical_Time_Min: "20",
+    Epidemiology_Time_Min: "10",
+    Biostatistics_Time_Min: "10",
+    OSPE_Time_Min: "10",
+    Spotter_Time_UG_Sec: "60",
+    Spotter_Time_PG_Sec: "90",
+    Reserve_Time_Sec: "60",
+    Warning_Normal_Sec: "120",
+    Warning_Spotter_Sec: "10",
+    Enable_Beep: "TRUE",
+    Enable_Auto_Advance: "TRUE",
+    UG_Spotter_Slides: "1,2,3,4,5,6,7,8,9,10",
+    PG_Spotter_Slides: "1,2,3,4,5,6,7,8,9,11",
+    Show_Total_Marks: "TRUE",
+    Show_Question_Marks: "TRUE",
+    Calculate_From_A_B_C: "TRUE",
+    Clinical_Image_Path: "images/clinical",
+    Epidemiology_Image_Path: "images/epidemiology",
+    Biostatistics_Image_Path: "images/biostatistics",
+    OSPE_Image_Path: "images/ospe",
+    Spotter_Image_Path: "images/spotter"
+
+};
+
+function emptyRowFor(sectionKey) {
+
+    const row = {};
+
+    fieldsForSection(sectionKey).forEach(function(field){
+
+        row[field] = null;
+
+    });
+
+    return row;
+
+}
+
+// One Spotter set: a Section_Header (Set_No/Difficulty drive Home's set
+// dropdown and UG/PG eligibility) followed by 11 empty slides — the 11
+// station positions the real sets use (UG draws 1-10, PG 1-9 and 11).
+function makeSpotterSetRows(setNumber) {
+
+    const setLabel = "Set " + setNumber;
+
+    const idBase = "SP" + String(setNumber).padStart(3, "0");
+
+    const header = emptyRowFor("spotter");
+
+    Object.assign(header, {
+
+        Spotter_ID: idBase + "-HDR",
+        Item_Type: "Section_Header",
+        Set_No: setLabel,
+        Spotter_No: "SEC-HEADER",
+        Domain_Category: "Header",
+        Difficulty: "Moderate",
+        Title: "SPOTTER EXAMINATION",
+        Status: "Active"
+
+    });
+
+    const rows = [header];
+
+    for (let position = 1; position <= 11; position++) {
+
+        const slide = emptyRowFor("spotter");
+
+        Object.assign(slide, {
+
+            Spotter_ID: idBase + "-" + String(position).padStart(2, "0"),
+            Item_Type: "Spotter_Slide",
+            Set_No: setLabel,
+            Spotter_No: "Spotter " + position,
+            Difficulty: "Moderate",
+            Title: "Spotter " + position,
+            Status: "Active"
+
+        });
+
+        rows.push(slide);
+
+    }
+
+    return rows;
+
+}
+
+function buildBlankBank() {
+
+    const today = new Date().toISOString().slice(0, 10);
+
+    const written = {
+
+        clinical: { id: "CLINICAL-HDR-01", title: "CLINICAL EXAMINATION", total: 20 },
+        epidemiology: { id: "EPIDEMIOLOGY-HDR-01", title: "EPIDEMIOLOGY EXAMINATION", total: 10 },
+        biostatistics: { id: "BIOSTATISTICS-HDR-01", title: "BIOSTATISTICS EXAMINATION", total: 10 },
+        ospe: { id: "OSPE-HDR-01", title: "OSPE EXAMINATION", total: 10 }
+
+    };
+
+    const questions = {};
+
+    Object.keys(written).forEach(function(sectionKey){
+
+        const header = emptyRowFor(sectionKey);
+
+        Object.assign(header, {
+
+            Question_ID: written[sectionKey].id,
+            Item_Type: "Section_Header",
+            Question_No: "SEC-HDR",
+            Title: written[sectionKey].title,
+            Scenario_or_Stem: "Instructions: Answer all sub-questions carefully.",
+            Total_Marks: written[sectionKey].total,
+            Status: "Active",
+            Last_Updated: today,
+            Remarks: "Section Header"
+
+        });
+
+        questions[sectionKey] = [header];
+
+    });
+
+    questions.spotter = makeSpotterSetRows(1);
+
+    const counts = {};
+
+    Object.keys(questions).forEach(function(sectionKey){
+
+        counts[sectionKey] = summarizeSection(sectionKey, questions[sectionKey]);
+
+    });
+
+    const workbook = XLSX.utils.book_new();
+
+    Object.values(SECTION_SHEETS).concat(["Settings", "Index"]).forEach(function(name){
+
+        XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet([[]]), name);
+
+    });
+
+    return {
+
+        questions,
+
+        settings: Object.assign({}, BLANK_BANK_SETTINGS),
+
+        settingsDescriptions: {},
+
+        counts,
+
+        workbook
+
+    };
 
 }
 

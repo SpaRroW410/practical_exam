@@ -8,6 +8,10 @@
 // ------------------------------------------------------------
 // Access Control
 // Change this code before each exam session.
+//
+// A code written here is pinned to this folder. Leave one null and
+// js/codes.js asks for it on first run in Admin mode, storing it in the
+// browser instead (that is how the public sample edition ships).
 // ------------------------------------------------------------
 
 const APP_CONFIG = {

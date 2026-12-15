@@ -1,0 +1,33 @@
+{
+  "version": "0.1",
+  "questionsPerSection": 2,
+  "spotterSets": [
+    1,
+    3
+  ],
+  "credits": {
+    "biostatistics/BIO01_hb_frequency.png": "",
+    "spotter/spotter_1_1_anoph_egg.png": "",
+    "spotter/spotter_1_2_hard_tick.png": "",
+    "spotter/spotter_1_3_rice.jpg": "",
+    "spotter/spotter_1_4_curd.png": "",
+    "spotter/spotter_1_5_bcg.jpg": "",
+    "spotter/spotter_1_6_ad.jpg": "",
+    "spotter/spotter_1_7_cut380a.jpg": "",
+    "spotter/spotter_1_8_cm_chart.png": "",
+    "spotter/spotter_1_9_bleaching_powder.jpg": "",
+    "spotter/spotter_1_10_who.svg": "",
+    "spotter/spotteer_1_11_two_wheeler_haddon.png": "",
+    "spotter/spotter_3_1_anoph_ad.png": "",
+    "spotter/spotter_3_2_bed_bug.png": "",
+    "spotter/spotter_3_3_ragi.jpg": "",
+    "spotter/spotter_3_4_jaggery.jpg": "",
+    "spotter/spotter_3_5_opv.jpg": "",
+    "spotter/spotter_3_6_day_carr.jpg": "",
+    "spotter/spotter_3_7_lng_ius.jpg": "",
+    "spotter/spotter_3_8_rhythm_chart.jpg": "",
+    "spotter/spotter_3_9_horrocks.jpeg": "",
+    "spotter/spotter_3_10_unfpa.png": "",
+    "spotter/spotter_3_11_drowning.png": ""
+  }
+}
