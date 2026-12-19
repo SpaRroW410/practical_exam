@@ -34,7 +34,7 @@
     "spotter/spotter_1_5_bcg.jpg": "Link supplied: img2.exportersindia.com/product_images/bc-500/dir_116/3452486/bcg-vaccine-1512107179-3489498.jpg - an ExportersIndia seller's product photo, not WHO's, so not licensed for reuse; replace it for the public sample. (Not verified to be this exact image: the host is not reachable from the build environment.)",
     "spotter/spotter_1_6_ad.jpg": "Wikimedia Commons: need file page URL, author and licence.",
     "spotter/spotter_1_9_bleaching_powder.jpg": "No source given yet.",
-    "spotter/spotter_1_10_who.svg": "WHO logo: the logo/emblem generally cannot be reused without WHO permission. Consider replacing it.",
+    "spotter/spotter_1_10_who.svg": "WHO logo. Checked the file: it is a true vector (one path, no embedded raster, so not a Gemini recreation), exported from Adobe Illustrator and edited in Inkscape 0.92.4; its metadata says 'World Health Organization logo', dated 14 Sep 2019, document name 'Asset 3.svg'. Where it was downloaded from is unknown. The WHO name and emblem generally cannot be reused without WHO permission; consider replacing it.",
     "spotter/spotter_3_3_ragi.jpg": "Wikimedia Commons: need file page URL, author and licence.",
     "spotter/spotter_3_4_jaggery.jpg": "Wikimedia Commons: need file page URL, author and licence.",
     "spotter/spotter_3_6_day_carr.jpg": "Wikimedia Commons: need file page URL, author and licence.",
