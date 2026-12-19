@@ -188,7 +188,13 @@ if (missingCredits.length) {
     fail(missingCredits.length + " image(s) have no credit. Add each as\n" +
         '  "<section>/<file>": "source and licence"  to tools/sample-manifest.json ("credits"),\n' +
         "  or fill the row's Image_Credit in Data Builder:\n  " +
-        missingCredits.map(i => i.key).join("\n  "));
+        missingCredits.map(function(i){
+
+            const note = manifest.creditsTodo && manifest.creditsTodo[i.key];
+
+            return i.key + (note ? "\n      -> " + note : "");
+
+        }).join("\n  "));
 
 }
 
