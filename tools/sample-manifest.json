@@ -9,7 +9,7 @@
     "biostatistics/BIO01_hb_frequency.png": "Table generated with Claude (Anthropic) from the project author's own data; screenshot by the author.",
     "spotter/spotter_1_1_anoph_egg.png": "Source: Centers for Disease Control and Prevention (CDC).",
     "spotter/spotter_1_2_hard_tick.png": "Composite of four images: two AI-generated with Google Gemini, one from CDC, one own work.",
-    "spotter/spotter_1_3_rice.jpg": "",
+    "spotter/spotter_1_3_rice.jpg": "Own work (photograph by the project author).",
     "spotter/spotter_1_4_curd.png": "AI-generated with Google Gemini (prompt by the project author).",
     "spotter/spotter_1_5_bcg.jpg": "",
     "spotter/spotter_1_6_ad.jpg": "",
@@ -31,7 +31,6 @@
     "spotter/spotter_3_11_drowning.png": "AI-generated with Google Gemini (prompt by the project author)."
   },
   "creditsTodo": {
-    "spotter/spotter_1_3_rice.jpg": "Link supplied: commons.wikimedia.org/wiki/File:Thai_jasmine_rice_uncooked_periodic.jpg (by Seb35, 13 Jun 2012, CC BY-SA 3.0, retouched version). It does NOT match this file: this one is a long-grain rice photo with phone EXIF (Xiaomi M2004J19C, 20 Jun 2021). If it is your own photo, credit 'Own work'; otherwise find the real source.",
     "spotter/spotter_1_5_bcg.jpg": "Link supplied: img2.exportersindia.com/product_images/bc-500/dir_116/3452486/bcg-vaccine-1512107179-3489498.jpg - an ExportersIndia seller's product photo, not WHO's, so not licensed for reuse; replace it for the public sample. (Not verified to be this exact image: the host is not reachable from the build environment.)",
     "spotter/spotter_1_6_ad.jpg": "Wikimedia Commons: need file page URL, author and licence.",
     "spotter/spotter_1_9_bleaching_powder.jpg": "No source given yet.",
