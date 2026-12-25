@@ -52,7 +52,16 @@ splits) and timers all come from your data.
   `data-embedded.js`). Data Builder writes these.
 - `images/`: one folder per section.
 
+## Pictures marked "Add image for context"
+
+A few Spotter stations show a grey "Add image for context" picture instead of a photo. The
+original pictures could not be included with a clear licence. Those stations are templates:
+open **Admin > Data Builder**, choose your own image for the station, and rewrite the
+question if needed. `CREDITS.md` lists which stations these are.
+
 ## Licence and credits
 
-The code is GPL-3.0 (see `LICENSE`). Image sources and licences are listed in `CREDITS.md`;
-keep that file up to date for any image you add to your own bank.
+- Code: GPL-3.0 (see `LICENSE`).
+- Sample question text and answer keys: CC BY 4.0 (see `LICENSE-CONTENT.md`).
+- Images: each has its own source and licence in `CREDITS.md`, which the CC BY licence does
+  not cover. Keep that file up to date for any image you add to your own bank.
