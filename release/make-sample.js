@@ -3,14 +3,14 @@
 // Community Medicine Examination System
 // Sample Edition Builder
 //
-//   node tools/make-sample.js            build dist/ folder + zip
-//   node tools/make-sample.js --check    report the slice and any missing
-//                                        image credits, write nothing
+//   node release/make-sample.js            build dist/ folder + zip
+//   node release/make-sample.js --check    report the slice and the state of
+//                                          every image, write nothing
 //   (options: --manifest <file>  use another manifest;  --out <dir>  write
 //    there instead of dist/)
 //
 // Builds the small public download from this repository: the app code,
-// a slice of the real question bank (see tools/sample-manifest.json),
+// a slice of the real question bank (see release/sample-manifest.json),
 // only the images that slice uses, and a CREDITS.md. No dependencies —
 // the zip is written by hand with Node's own zlib.
 //
@@ -22,11 +22,17 @@
 //   - any image the slice doesn't use, the full bank, docs/, tools/build.R
 //     and developer scripts.
 //
-// Image credits: every image in the sample must have a credit, taken from
-// the row's Image_Credit field or tools/sample-manifest.json's "credits"
-// ("<section>/<file>": "source and licence"). The build refuses to run
-// while any are missing — Wikimedia CC-BY / CC-BY-SA images need
-// attribution, and AI-generated images have their own terms.
+// Every image in the slice is in one of three states:
+//   credited     "credits" in release/sample-manifest.json has its source and
+//                licence ("<section>/<file>": "..."): it ships as is.
+//   placeholder  listed in "placeholders" (with the reason): the original is
+//                NOT shipped; a neutral "Add image for context" picture takes
+//                its place, and "rowOverrides" can rewrite that station's
+//                question text so it still makes sense.
+//   unresolved   neither: the build refuses to run, so nothing third-party
+//                with an unknown source can go public by accident.
+// Wikimedia CC-BY / CC-BY-SA images need attribution, and AI-generated
+// images have their own terms, hence the credit requirement.
 // ============================================================
 
 const fs = require("fs");
@@ -79,7 +85,7 @@ function setNumber(row) {
 // 1. The slice of the bank
 // ------------------------------------------------------------
 
-const fullQuestions = readJSON("data/questions.json");
+const fullQuestions = JSON.parse(JSON.stringify(readJSON("data/questions.json")));
 
 const questions = {};
 
@@ -113,7 +119,15 @@ settings.Version = manifest.version;
 // 2. Images + credits (the guard)
 // ------------------------------------------------------------
 
-const images = []; // { key, section, file, ids[], credit }
+const images = []; // { key, section, file, ids[], credit, placeholder }
+
+const placeholders = manifest.placeholders || {};
+
+const rowOverrides = manifest.rowOverrides || {};
+
+const PLACEHOLDER_FILE = "placeholder.svg";
+
+const PLACEHOLDER_CREDIT = "Placeholder picture (no third-party content). Add your own image.";
 
 Object.keys(questions).forEach(function(section){
 
@@ -129,7 +143,10 @@ Object.keys(questions).forEach(function(section){
 
         if (!entry) {
 
-            entry = { key, section, file: row.Image_File, ids: [], credit: null };
+            entry = {
+                key, section, file: row.Image_File, ids: [], credit: null,
+                placeholder: Object.prototype.hasOwnProperty.call(placeholders, key)
+            };
 
             images.push(entry);
 
@@ -141,18 +158,46 @@ Object.keys(questions).forEach(function(section){
 
         if (credit) entry.credit = credit;
 
+        if (entry.placeholder) {
+
+            // The original never reaches the sample: point the row at the
+            // placeholder and apply any rewritten station text.
+            row.Image_File = PLACEHOLDER_FILE;
+
+            row.Image_Credit = PLACEHOLDER_CREDIT;
+
+            Object.assign(row, rowOverrides[id] || {});
+
+        } else if (credit) {
+
+            row.Image_Credit = credit;
+
+        }
+
     });
 
 });
 
+const credited = images.filter(i => !i.placeholder && i.credit);
+
+const placeheld = images.filter(i => i.placeholder);
+
 const missingFiles = images.filter(
-    i => !fs.existsSync(path.join(ROOT, "images", i.section, i.file))
+    i => !i.placeholder && !fs.existsSync(path.join(ROOT, "images", i.section, i.file))
 );
 
-const missingCredits = images.filter(i => !i.credit);
+const missingCredits = images.filter(i => !i.placeholder && !i.credit);
 
 const staleCredits = Object.keys(manifest.credits).filter(
     key => !images.some(i => i.key === key)
+);
+
+const stalePlaceholders = Object.keys(placeholders).filter(
+    key => !images.some(i => i.key === key)
+);
+
+const staleOverrides = Object.keys(rowOverrides).filter(
+    id => !images.some(i => i.placeholder && i.ids.indexOf(id) !== -1)
 );
 
 console.log("Sample slice:");
@@ -167,7 +212,14 @@ WRITTEN.forEach(function(section){
 console.log("  spotter: sets " + manifest.spotterSets.join(", ") + " (" +
     questions.spotter.filter(r => r.Item_Type === "Spotter_Slide").length + " slides)");
 
-console.log("  images: " + images.length);
+console.log("  images: " + images.length + " (" + credited.length + " credited, " +
+    placeheld.length + " placeholder, " + missingCredits.length + " unresolved)");
+
+placeheld.forEach(function(i){
+
+    console.log("    placeholder  " + i.key + "  - " + placeholders[i.key]);
+
+});
 
 if (staleCredits.length) {
 
@@ -175,6 +227,23 @@ if (staleCredits.length) {
         staleCredits.join(", "));
 
 }
+
+if (stalePlaceholders.length || staleOverrides.length) {
+
+    fail("manifest names things that are not in the slice (typo or stale entry):\n  " +
+        stalePlaceholders.concat(staleOverrides).join("\n  "));
+
+}
+
+placeheld.forEach(function(i){
+
+    if (!placeholders[i.key] || typeof placeholders[i.key] !== "string") {
+
+        fail('placeholder "' + i.key + '" needs a reason (a short string) in the manifest.');
+
+    }
+
+});
 
 if (missingFiles.length) {
 
@@ -185,9 +254,9 @@ if (missingFiles.length) {
 
 if (missingCredits.length) {
 
-    fail(missingCredits.length + " image(s) have no credit. Add each as\n" +
-        '  "<section>/<file>": "source and licence"  to tools/sample-manifest.json ("credits"),\n' +
-        "  or fill the row's Image_Credit in Data Builder:\n  " +
+    fail(missingCredits.length + " image(s) are neither credited nor placeholders. For each, either add\n" +
+        '  "<section>/<file>": "source and licence"  under "credits" in release/sample-manifest.json,\n' +
+        '  or  "<section>/<file>": "why"  under "placeholders" to ship a stand-in picture:\n  ' +
         missingCredits.map(function(i){
 
             const note = manifest.creditsTodo && manifest.creditsTodo[i.key];
@@ -200,7 +269,7 @@ if (missingCredits.length) {
 
 if (checkOnly) {
 
-    console.log("\nCheck passed: every image has a credit. Nothing written (--check).");
+    console.log("\nCheck passed: every image is credited or a placeholder. Nothing written (--check).");
 
     process.exit(0);
 
@@ -297,7 +366,28 @@ add("data/used-questions-embedded.js",
     '    "spotterSets": [],\n    "spotterSlides": []\n};\n');
 
 // Images the slice uses, nothing else
-images.forEach(i => addFromDisk(path.join("images", i.section, i.file)));
+images.filter(i => !i.placeholder).forEach(i => addFromDisk(path.join("images", i.section, i.file)));
+
+// One stand-in picture per section folder that needs it
+const PLACEHOLDER_SVG =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720">\n' +
+    '  <rect width="1280" height="720" fill="#f1f3f5"/>\n' +
+    '  <rect x="40" y="40" width="1200" height="640" rx="24" fill="none" stroke="#9aa3ad" stroke-width="6" stroke-dasharray="26 18"/>\n' +
+    '  <g fill="none" stroke="#6b7480" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">\n' +
+    '    <rect x="540" y="190" width="200" height="150" rx="14"/>\n' +
+    '    <path d="M560 320 L620 255 L660 295 L690 265 L720 320"/>\n' +
+    '    <circle cx="600" cy="236" r="14"/>\n' +
+    '  </g>\n' +
+    '  <text x="640" y="440" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="64" font-weight="700" fill="#3d4650">Add image for context</text>\n' +
+    '  <text x="640" y="505" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="30" fill="#6b7480">The original picture is not included in the sample for licence reasons.</text>\n' +
+    '  <text x="640" y="550" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="30" fill="#6b7480">Admin &#8250; Data Builder &#8250; choose your own image for this question.</text>\n' +
+    '</svg>\n';
+
+placeheld.map(i => i.section).filter((v, n, all) => all.indexOf(v) === n).forEach(function(section){
+
+    add("images/" + section + "/" + PLACEHOLDER_FILE, PLACEHOLDER_SVG);
+
+});
 
 add("images/README.txt",
     "Images live in one folder per section:\n\n" +
@@ -334,13 +424,39 @@ let credits =
     "you add to your own bank (the Image_Credit field in Admin > Data Builder is for this).\n\n" +
     "| Image | Used by | Credit |\n|---|---|---|\n";
 
-images.forEach(function(i){
+credited.forEach(function(i){
 
     credits += "| `images/" + i.key + "` | " + i.ids.join(", ") + " | " + i.credit.replace(/\|/g, "\\|") + " |\n";
 
 });
 
+if (placeheld.length) {
+
+    credits += "\n## Placeholder pictures\n\n" +
+        "These stations show a neutral \"Add image for context\" picture (`placeholder.svg`).\n" +
+        "The original pictures are not part of this sample. Replace each with your own image.\n\n" +
+        "| Station | Image slot |\n|---|---|\n";
+
+    placeheld.forEach(function(i){
+
+        credits += "| " + i.ids.join(", ") + " | `images/" + i.section + "/" + PLACEHOLDER_FILE + "` |\n";
+
+    });
+
+}
+
 add("CREDITS.md", credits);
+
+add("LICENSE-CONTENT.md",
+    "# Licence of the sample content\n\n" +
+    "- **Code** (everything outside `data/` and `images/`): GNU GPL v3.0, see `LICENSE`.\n" +
+    "- **Sample question text and answer keys** (`data/`, `SampleQuestionBank.xlsx`): Creative Commons\n" +
+    "  Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/ .\n" +
+    "  You may copy, adapt and reuse them, including in your own exams, if you credit the original\n" +
+    "  author (\"Community Medicine Examination System sample\") and say what you changed.\n" +
+    "- **Images**: each has its own source and terms, listed in `CREDITS.md`. The CC BY 4.0 licence\n" +
+    "  above does **not** cover them.\n" +
+    "- Organisation names and logos mentioned in questions belong to their owners.\n");
 
 add("GETTING-STARTED.md", fs.readFileSync(path.join(__dirname, "sample-getting-started.md"), "utf8")
     .replace(/\{\{VERSION\}\}/g, manifest.version));

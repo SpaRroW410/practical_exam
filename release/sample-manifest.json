@@ -30,6 +30,35 @@
     "spotter/spotter_3_10_unfpa.png": "Recreated with Google Gemini from the UNFPA logo (original: UNFPA; vector version by Heb, 2013, Wikimedia Commons https://commons.wikimedia.org/wiki/File:UNFPA_logo.svg, public domain as a simple text logo, UN emblem PD-UN). Trademark: the UNFPA name and logo and the UN emblem are protected marks; shown here only to identify UNFPA.",
     "spotter/spotter_3_11_drowning.png": "AI-generated with Google Gemini (prompt by the project author)."
   },
+  "placeholders": {
+    "spotter/spotter_1_5_bcg.jpg": "Only source found is a seller's product photo (ExportersIndia); not licensed for reuse. Find a CC/PD/WHO-licensed BCG vaccine photo.",
+    "spotter/spotter_1_6_ad.jpg": "Wikimedia Commons file page, author and licence not recorded (link lost). Re-find it on Commons.",
+    "spotter/spotter_1_9_bleaching_powder.jpg": "No source recorded.",
+    "spotter/spotter_1_10_who.svg": "WHO logo: WHO requires written permission for any use of its emblem.",
+    "spotter/spotter_3_3_ragi.jpg": "Wikimedia Commons file page, author and licence not recorded (link lost). Re-find it on Commons.",
+    "spotter/spotter_3_4_jaggery.jpg": "Wikimedia Commons file page, author and licence not recorded (link lost). Re-find it on Commons.",
+    "spotter/spotter_3_6_day_carr.jpg": "Wikimedia Commons file page, author and licence not recorded (link lost). Re-find it on Commons.",
+    "spotter/spotter_3_9_horrocks.jpeg": "Wikimedia Commons file page, author and licence not recorded (link lost). Re-find it on Commons.",
+    "spotter/spotter_3_10_unfpa.png": "UNFPA logo (trademark); cautious choice is to ship a placeholder. Credit text is kept in 'credits' in case it is restored."
+  },
+  "rowOverrides": {
+    "SP001-10": {
+      "Sub_Question_A": "Identify the item shown. (Template station: replace this picture and these questions with your own.)",
+      "Answer_Key_A": "Your answer here.",
+      "Sub_Question_B": "State two key facts about it.",
+      "Answer_Key_B": "Your answer here.",
+      "Sub_Question_C": "Discuss its relevance to public health.",
+      "Answer_Key_C": "Your answer here."
+    },
+    "SP003-10": {
+      "Sub_Question_A": "Identify the item shown. (Template station: replace this picture and these questions with your own.)",
+      "Answer_Key_A": "Your answer here.",
+      "Sub_Question_B": "State two key facts about it.",
+      "Answer_Key_B": "Your answer here.",
+      "Sub_Question_C": "Discuss its relevance to public health.",
+      "Answer_Key_C": "Your answer here."
+    }
+  },
   "creditsTodo": {
     "spotter/spotter_1_5_bcg.jpg": "Link supplied: img2.exportersindia.com/product_images/bc-500/dir_116/3452486/bcg-vaccine-1512107179-3489498.jpg - an ExportersIndia seller's product photo, not WHO's, so not licensed for reuse; replace it for the public sample. (Not verified to be this exact image: the host is not reachable from the build environment.)",
     "spotter/spotter_1_6_ad.jpg": "Wikimedia Commons: need file page URL, author and licence.",
